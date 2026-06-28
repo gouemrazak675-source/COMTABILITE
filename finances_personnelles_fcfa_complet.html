@@ -1,0 +1,678 @@
+
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="UTF-8">
+<style>
+*{box-sizing:border-box;margin:0;padding:0;}
+body{font-family:var(--font-sans);background:var(--surface-0);color:var(--text-primary);font-size:14px;}
+.app{display:flex;height:100vh;min-height:700px;}
+.sidebar{width:210px;min-width:210px;background:var(--surface-2);border-right:0.5px solid var(--border);display:flex;flex-direction:column;padding:1.25rem 0;}
+.logo{padding:0 1.1rem 1.25rem;font-size:15px;font-weight:500;letter-spacing:-0.3px;}
+.logo small{color:var(--text-muted);font-weight:400;font-size:11px;display:block;margin-top:2px;}
+.nav-sec{padding:0 0.65rem;margin-bottom:0.25rem;}
+.nav-lbl{font-size:10px;color:var(--text-muted);padding:0.4rem 0.5rem 0.2rem;text-transform:uppercase;letter-spacing:0.5px;}
+.ni{display:flex;align-items:center;gap:8px;padding:7px 9px;border-radius:var(--radius);cursor:pointer;font-size:13px;color:var(--text-secondary);margin-bottom:1px;}
+.ni:hover{background:var(--surface-1);color:var(--text-primary);}
+.ni.active{background:var(--bg-accent);color:var(--text-accent);}
+.ni i{font-size:15px;}
+.badge{margin-left:auto;font-size:10px;background:var(--bg-danger);color:var(--text-danger);padding:1px 5px;border-radius:8px;}
+.main{flex:1;overflow:hidden;display:flex;flex-direction:column;}
+.topbar{padding:0.85rem 1.25rem;border-bottom:0.5px solid var(--border);background:var(--surface-2);display:flex;align-items:center;justify-content:space-between;flex-shrink:0;}
+.topbar-title{font-size:14px;font-weight:500;}
+.ptabs{display:flex;gap:3px;background:var(--surface-1);border-radius:var(--radius);padding:3px;}
+.ptab{font-size:12px;padding:3px 10px;border-radius:5px;cursor:pointer;color:var(--text-secondary);border:none;background:transparent;}
+.ptab.active{background:var(--surface-2);color:var(--text-primary);font-weight:500;}
+.btn{display:inline-flex;align-items:center;gap:5px;font-size:12px;padding:5px 12px;border-radius:var(--radius);cursor:pointer;border:0.5px solid var(--border-strong);color:var(--text-primary);background:var(--surface-2);}
+.btn:hover{background:var(--surface-1);}
+.btn-acc{border-color:var(--border-accent);color:var(--text-accent);background:var(--bg-accent);}
+.btn-acc:hover{background:var(--fill-accent);color:#fff;}
+.btn-danger{border-color:var(--border-danger);color:var(--text-danger);background:var(--bg-danger);}
+.page{display:none;flex:1;overflow-y:auto;padding:1.25rem;}
+.page.active{display:block;}
+.kpi-row{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin-bottom:1.25rem;}
+.kpi{background:var(--surface-1);border-radius:12px;padding:0.9rem 1rem;}
+.kpi-lbl{font-size:10px;color:var(--text-muted);text-transform:uppercase;letter-spacing:0.4px;margin-bottom:5px;display:flex;align-items:center;gap:4px;}
+.kpi-val{font-size:19px;font-weight:500;letter-spacing:-0.5px;}
+.kpi-unit{font-size:9px;color:var(--text-muted);margin-top:1px;}
+.kpi-delta{font-size:10px;margin-top:3px;}
+.pos{color:var(--text-success);}
+.neg{color:var(--text-danger);}
+.g2{display:grid;grid-template-columns:1fr 1fr;gap:1rem;margin-bottom:1rem;}
+.g3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:1rem;margin-bottom:1rem;}
+.card{background:var(--surface-2);border:0.5px solid var(--border);border-radius:12px;padding:1rem 1.1rem;}
+.ch{display:flex;align-items:center;justify-content:space-between;margin-bottom:0.85rem;}
+.ct{font-size:13px;font-weight:500;}
+.cs{font-size:11px;color:var(--text-muted);}
+.alert{background:var(--bg-warning);border:0.5px solid var(--border-warning);border-radius:var(--radius);padding:7px 11px;font-size:12px;color:var(--text-warning);display:flex;align-items:center;gap:6px;margin-bottom:1rem;}
+.tx-item{display:flex;align-items:center;gap:9px;padding:6px 0;border-bottom:0.5px solid var(--border);}
+.tx-item:last-child{border-bottom:none;}
+.tx-ico{width:30px;height:30px;border-radius:7px;display:flex;align-items:center;justify-content:center;font-size:13px;flex-shrink:0;}
+.tx-info{flex:1;min-width:0;}
+.tx-name{font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+.tx-cat{font-size:11px;color:var(--text-muted);}
+.tx-amt{font-size:13px;font-weight:500;white-space:nowrap;}
+.bar-bg{height:5px;background:var(--surface-1);border-radius:3px;margin-top:4px;}
+.bar-fill{height:5px;border-radius:3px;}
+.cat-row{margin-bottom:10px;}
+.cat-meta{display:flex;justify-content:space-between;font-size:12px;color:var(--text-secondary);}
+.obj-item{margin-bottom:10px;}
+
+/* Modal */
+.overlay{position:fixed;inset:0;background:rgba(0,0,0,0.45);display:none;align-items:center;justify-content:center;z-index:100;}
+.overlay.open{display:flex;}
+.modal{background:var(--surface-2);border:0.5px solid var(--border);border-radius:16px;padding:1.5rem;width:380px;max-width:90vw;}
+.modal h3{font-size:15px;font-weight:500;margin-bottom:1rem;}
+.field{margin-bottom:0.85rem;}
+.field label{font-size:12px;color:var(--text-secondary);display:block;margin-bottom:4px;}
+.field input,.field select{width:100%;padding:7px 10px;font-size:13px;border-radius:var(--radius);border:0.5px solid var(--border-strong);background:var(--surface-1);color:var(--text-primary);}
+.field input:focus,.field select:focus{outline:none;border-color:var(--border-accent);}
+.modal-footer{display:flex;gap:8px;justify-content:flex-end;margin-top:1rem;}
+.type-toggle{display:flex;gap:6px;margin-bottom:1rem;}
+.type-btn{flex:1;padding:7px;border-radius:var(--radius);cursor:pointer;font-size:13px;text-align:center;border:0.5px solid var(--border-strong);background:var(--surface-1);color:var(--text-secondary);}
+.type-btn.active-dep{background:var(--bg-danger);border-color:var(--border-danger);color:var(--text-danger);}
+.type-btn.active-gain{background:var(--bg-success);border-color:var(--border-success);color:var(--text-success);}
+
+/* Table */
+.table-wrap{overflow-x:auto;}
+table{width:100%;border-collapse:collapse;font-size:13px;}
+th{font-size:11px;font-weight:500;color:var(--text-muted);text-align:left;padding:6px 10px;border-bottom:0.5px solid var(--border);}
+td{padding:9px 10px;border-bottom:0.5px solid var(--border);color:var(--text-primary);}
+tr:last-child td{border-bottom:none;}
+tr:hover td{background:var(--surface-1);}
+.tag{font-size:11px;padding:2px 8px;border-radius:8px;display:inline-block;}
+
+/* Bilan */
+.bilan-box{background:var(--surface-1);border-radius:12px;padding:1rem 1.1rem;margin-bottom:1rem;}
+.bilan-title{font-size:13px;font-weight:500;margin-bottom:0.75rem;color:var(--text-primary);}
+.bilan-row{display:flex;justify-content:space-between;padding:5px 0;font-size:13px;border-bottom:0.5px solid var(--border);}
+.bilan-row:last-child{border-bottom:none;font-weight:500;}
+
+/* Forecast */
+.forecast-val{font-size:22px;font-weight:500;letter-spacing:-0.5px;margin-bottom:4px;}
+</style>
+</head>
+<body>
+<h2 class="sr-only">Application complète de gestion des finances personnelles en FCFA</h2>
+<div class="app">
+
+<!-- SIDEBAR -->
+<div class="sidebar">
+  <div class="logo">MonBudget <small>Finances personnelles</small></div>
+  <div class="nav-sec">
+    <div class="nav-lbl">Menu</div>
+    <div class="ni active" onclick="nav('dashboard',this)"><i class="ti ti-layout-dashboard" aria-hidden="true"></i> Tableau de bord</div>
+    <div class="ni" onclick="nav('transactions',this)"><i class="ti ti-arrows-exchange" aria-hidden="true"></i> Transactions</div>
+    <div class="ni" onclick="nav('categories',this)"><i class="ti ti-chart-pie" aria-hidden="true"></i> Catégories</div>
+    <div class="ni" onclick="nav('objectifs',this)"><i class="ti ti-target" aria-hidden="true"></i> Objectifs</div>
+    <div class="ni" onclick="nav('bilans',this)"><i class="ti ti-report-analytics" aria-hidden="true"></i> Bilans <span class="badge">3</span></div>
+    <div class="ni" onclick="nav('alertes',this)"><i class="ti ti-bell" aria-hidden="true"></i> Alertes</div>
+    <div class="ni" onclick="nav('previsions',this)"><i class="ti ti-bulb" aria-hidden="true"></i> Prévisions</div>
+  </div>
+  <div class="nav-sec" style="margin-top:auto;">
+    <div class="ni" onclick="nav('export',this)"><i class="ti ti-download" aria-hidden="true"></i> Export</div>
+    <div class="ni" onclick="nav('parametres',this)"><i class="ti ti-settings" aria-hidden="true"></i> Paramètres</div>
+  </div>
+</div>
+
+<!-- MAIN -->
+<div class="main">
+  <div class="topbar">
+    <div class="topbar-title" id="topbar-title">Tableau de bord — Juin 2025</div>
+    <div style="display:flex;align-items:center;gap:10px;">
+      <div class="ptabs">
+        <button class="ptab" onclick="setPeriod('Semaine',this)">Semaine</button>
+        <button class="ptab active" onclick="setPeriod('Mois',this)">Mois</button>
+        <button class="ptab" onclick="setPeriod('Année',this)">Année</button>
+      </div>
+      <button class="btn btn-acc" onclick="openModal()"><i class="ti ti-plus" aria-hidden="true"></i> Ajouter</button>
+    </div>
+  </div>
+
+  <!-- PAGE : DASHBOARD -->
+  <div class="page active" id="page-dashboard">
+    <div class="alert"><i class="ti ti-alert-triangle" aria-hidden="true"></i> Loisirs dépassé de 12 000 FCFA ce mois. Revois ton budget.</div>
+    <div class="kpi-row">
+      <div class="kpi"><div class="kpi-lbl"><i class="ti ti-wallet" aria-hidden="true"></i> Solde actuel</div><div class="kpi-val" id="kpi-solde">347 500</div><div class="kpi-unit">FCFA</div><div class="kpi-delta pos">↑ +8% vs mois dernier</div></div>
+      <div class="kpi"><div class="kpi-lbl"><i class="ti ti-trending-up" aria-hidden="true"></i> Gains du mois</div><div class="kpi-val" id="kpi-gains">520 000</div><div class="kpi-unit">FCFA</div><div class="kpi-delta pos">↑ +5% vs mois dernier</div></div>
+      <div class="kpi"><div class="kpi-lbl"><i class="ti ti-trending-down" aria-hidden="true"></i> Dépenses</div><div class="kpi-val" id="kpi-depenses">172 500</div><div class="kpi-unit">FCFA</div><div class="kpi-delta neg">↑ +3% vs mois dernier</div></div>
+      <div class="kpi"><div class="kpi-lbl"><i class="ti ti-piggy-bank" aria-hidden="true"></i> Épargne</div><div class="kpi-val">50 000</div><div class="kpi-unit">FCFA</div><div class="kpi-delta pos">Objectif : 60 000</div></div>
+    </div>
+    <div class="g2">
+      <div class="card">
+        <div class="ch"><div class="ct">Gains vs Dépenses</div><div class="cs">6 derniers mois</div></div>
+        <div style="position:relative;height:155px;"><canvas id="chartEvol" role="img" aria-label="Courbe gains vs dépenses">Gains et dépenses sur 6 mois.</canvas></div>
+        <div style="display:flex;gap:14px;margin-top:8px;font-size:11px;color:var(--text-secondary);">
+          <span style="display:flex;align-items:center;gap:4px;"><span style="width:10px;height:3px;background:#2a78d6;display:inline-block;border-radius:2px;"></span>Gains</span>
+          <span style="display:flex;align-items:center;gap:4px;"><span style="width:10px;height:3px;background:#e34948;display:inline-block;border-radius:2px;"></span>Dépenses</span>
+        </div>
+      </div>
+      <div class="card">
+        <div class="ch"><div class="ct">Dépenses par catégorie</div><div class="cs">Ce mois</div></div>
+        <div style="position:relative;height:155px;"><canvas id="chartCat" role="img" aria-label="Répartition des dépenses par catégorie">Répartition dépenses.</canvas></div>
+        <div style="display:flex;flex-wrap:wrap;gap:6px;margin-top:8px;">
+          <span style="font-size:10px;display:flex;align-items:center;gap:3px;color:var(--text-secondary);"><span style="width:8px;height:8px;border-radius:2px;background:#2a78d6;display:inline-block;"></span>Alim. 32%</span>
+          <span style="font-size:10px;display:flex;align-items:center;gap:3px;color:var(--text-secondary);"><span style="width:8px;height:8px;border-radius:2px;background:#1baf7a;display:inline-block;"></span>Loyer 28%</span>
+          <span style="font-size:10px;display:flex;align-items:center;gap:3px;color:var(--text-secondary);"><span style="width:8px;height:8px;border-radius:2px;background:#eda100;display:inline-block;"></span>Transport 15%</span>
+          <span style="font-size:10px;display:flex;align-items:center;gap:3px;color:var(--text-secondary);"><span style="width:8px;height:8px;border-radius:2px;background:#e34948;display:inline-block;"></span>Loisirs 14%</span>
+          <span style="font-size:10px;display:flex;align-items:center;gap:3px;color:var(--text-secondary);"><span style="width:8px;height:8px;border-radius:2px;background:#73726c;display:inline-block;"></span>Autre 11%</span>
+        </div>
+      </div>
+    </div>
+    <div class="g2">
+      <div class="card">
+        <div class="ch"><div class="ct">Dernières transactions</div><div class="cs" style="cursor:pointer;color:var(--text-accent);" onclick="nav('transactions',document.querySelectorAll('.ni')[1])">Voir tout</div></div>
+        <div id="dash-tx"></div>
+      </div>
+      <div style="display:flex;flex-direction:column;gap:1rem;">
+        <div class="card">
+          <div class="ch"><div class="ct">Objectifs d'épargne</div><div class="cs" style="cursor:pointer;color:var(--text-accent);" onclick="nav('objectifs',document.querySelectorAll('.ni')[3])">Gérer</div></div>
+          <div>
+            <div class="obj-item"><div class="cat-meta"><span>Fonds urgence</span><span style="color:var(--text-muted);">320 000 / 500 000</span></div><div class="bar-bg"><div class="bar-fill" style="width:64%;background:#2a78d6;"></div></div><div style="font-size:10px;color:var(--text-muted);margin-top:2px;">64%</div></div>
+            <div class="obj-item"><div class="cat-meta"><span>Voyage familial</span><span style="color:var(--text-muted);">85 000 / 300 000</span></div><div class="bar-bg"><div class="bar-fill" style="width:28%;background:#1baf7a;"></div></div><div style="font-size:10px;color:var(--text-muted);margin-top:2px;">28%</div></div>
+            <div class="obj-item"><div class="cat-meta"><span>Téléphone</span><span style="color:var(--text-muted);">140 000 / 175 000</span></div><div class="bar-bg"><div class="bar-fill" style="width:80%;background:#eda100;"></div></div><div style="font-size:10px;color:var(--text-muted);margin-top:2px;">80%</div></div>
+          </div>
+        </div>
+        <div class="card">
+          <div class="ch"><div class="ct">Ce qui fait dépenser plus</div><div class="cs">vs mois précédent</div></div>
+          <div class="cat-row"><div class="cat-meta"><span>Loisirs</span><span class="neg">+12 000 ↑</span></div><div class="bar-bg"><div class="bar-fill" style="width:85%;background:#e34948;"></div></div></div>
+          <div class="cat-row"><div class="cat-meta"><span>Alimentation</span><span style="color:var(--text-warning);">+5 500 ↑</span></div><div class="bar-bg"><div class="bar-fill" style="width:60%;background:#eda100;"></div></div></div>
+          <div class="cat-row"><div class="cat-meta"><span>Transport</span><span class="pos">-2 000 ↓</span></div><div class="bar-bg"><div class="bar-fill" style="width:35%;background:#1baf7a;"></div></div></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- PAGE : TRANSACTIONS -->
+  <div class="page" id="page-transactions">
+    <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:1rem;">
+      <div style="display:flex;gap:8px;">
+        <input type="text" id="search-tx" placeholder="Rechercher..." style="padding:6px 10px;font-size:13px;border-radius:var(--radius);border:0.5px solid var(--border-strong);background:var(--surface-1);color:var(--text-primary);width:200px;" oninput="renderTxTable()">
+        <select id="filter-type" style="padding:6px 10px;font-size:13px;border-radius:var(--radius);border:0.5px solid var(--border-strong);background:var(--surface-1);color:var(--text-primary);" onchange="renderTxTable()">
+          <option value="">Tout</option>
+          <option value="gain">Gains</option>
+          <option value="depense">Dépenses</option>
+        </select>
+        <select id="filter-cat" style="padding:6px 10px;font-size:13px;border-radius:var(--radius);border:0.5px solid var(--border-strong);background:var(--surface-1);color:var(--text-primary);" onchange="renderTxTable()">
+          <option value="">Toutes catégories</option>
+          <option value="Alimentation">Alimentation</option>
+          <option value="Loyer">Loyer</option>
+          <option value="Transport">Transport</option>
+          <option value="Loisirs">Loisirs</option>
+          <option value="Emploi">Emploi</option>
+          <option value="Freelance">Freelance</option>
+          <option value="Santé">Santé</option>
+          <option value="Communication">Communication</option>
+          <option value="Autre">Autre</option>
+        </select>
+      </div>
+      <button class="btn btn-acc" onclick="openModal()"><i class="ti ti-plus" aria-hidden="true"></i> Ajouter</button>
+    </div>
+    <div class="card table-wrap">
+      <table>
+        <thead><tr><th>Date</th><th>Description</th><th>Catégorie</th><th>Type</th><th>Montant (FCFA)</th><th>Actions</th></tr></thead>
+        <tbody id="tx-table-body"></tbody>
+      </table>
+    </div>
+    <div id="tx-total" style="margin-top:0.75rem;font-size:13px;color:var(--text-secondary);"></div>
+  </div>
+
+  <!-- PAGE : CATEGORIES -->
+  <div class="page" id="page-categories">
+    <div class="g2">
+      <div class="card">
+        <div class="ch"><div class="ct">Répartition des dépenses</div><div class="cs">Ce mois</div></div>
+        <div style="position:relative;height:220px;"><canvas id="chartCat2" role="img" aria-label="Répartition dépenses par catégorie">Répartition dépenses.</canvas></div>
+      </div>
+      <div class="card">
+        <div class="ch"><div class="ct">Répartition des gains</div><div class="cs">Ce mois</div></div>
+        <div style="position:relative;height:220px;"><canvas id="chartGain2" role="img" aria-label="Répartition gains par catégorie">Répartition gains.</canvas></div>
+      </div>
+    </div>
+    <div class="card">
+      <div class="ch"><div class="ct">Détail par catégorie</div></div>
+      <div id="cat-detail"></div>
+    </div>
+  </div>
+
+  <!-- PAGE : OBJECTIFS -->
+  <div class="page" id="page-objectifs">
+    <div class="g3" id="objectifs-grid"></div>
+    <div class="card" style="margin-top:0.5rem;">
+      <div class="ch"><div class="ct">Ajouter un objectif</div></div>
+      <div style="display:flex;gap:10px;flex-wrap:wrap;">
+        <input type="text" id="obj-name" placeholder="Nom de l'objectif" style="flex:2;min-width:140px;padding:7px 10px;font-size:13px;border-radius:var(--radius);border:0.5px solid var(--border-strong);background:var(--surface-1);color:var(--text-primary);">
+        <input type="number" id="obj-target" placeholder="Montant cible (FCFA)" style="flex:2;min-width:140px;padding:7px 10px;font-size:13px;border-radius:var(--radius);border:0.5px solid var(--border-strong);background:var(--surface-1);color:var(--text-primary);">
+        <input type="number" id="obj-current" placeholder="Épargné jusqu'ici" style="flex:2;min-width:140px;padding:7px 10px;font-size:13px;border-radius:var(--radius);border:0.5px solid var(--border-strong);background:var(--surface-1);color:var(--text-primary);">
+        <button class="btn btn-acc" onclick="addObjectif()"><i class="ti ti-plus" aria-hidden="true"></i> Ajouter</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- PAGE : BILANS -->
+  <div class="page" id="page-bilans">
+    <div class="g3">
+      <div class="bilan-box">
+        <div class="bilan-title"><i class="ti ti-calendar-week" aria-hidden="true"></i> Bilan semaine</div>
+        <div class="bilan-row"><span style="color:var(--text-secondary);">Gains</span><span class="pos">+125 000 FCFA</span></div>
+        <div class="bilan-row"><span style="color:var(--text-secondary);">Dépenses</span><span class="neg">-42 500 FCFA</span></div>
+        <div class="bilan-row" style="margin-top:6px;padding-top:6px;border-top:0.5px solid var(--border);"><span>Solde net</span><span class="pos">+82 500 FCFA</span></div>
+      </div>
+      <div class="bilan-box">
+        <div class="bilan-title"><i class="ti ti-calendar" aria-hidden="true"></i> Bilan mois</div>
+        <div class="bilan-row"><span style="color:var(--text-secondary);">Gains</span><span class="pos">+520 000 FCFA</span></div>
+        <div class="bilan-row"><span style="color:var(--text-secondary);">Dépenses</span><span class="neg">-172 500 FCFA</span></div>
+        <div class="bilan-row"><span style="color:var(--text-secondary);">Épargne</span><span class="pos">+50 000 FCFA</span></div>
+        <div class="bilan-row" style="margin-top:6px;padding-top:6px;border-top:0.5px solid var(--border);"><span>Solde net</span><span class="pos">+347 500 FCFA</span></div>
+      </div>
+      <div class="bilan-box">
+        <div class="bilan-title"><i class="ti ti-calendar-stats" aria-hidden="true"></i> Bilan année</div>
+        <div class="bilan-row"><span style="color:var(--text-secondary);">Gains</span><span class="pos">+3 020 000 FCFA</span></div>
+        <div class="bilan-row"><span style="color:var(--text-secondary);">Dépenses</span><span class="neg">-985 000 FCFA</span></div>
+        <div class="bilan-row"><span style="color:var(--text-secondary);">Épargne</span><span class="pos">+310 000 FCFA</span></div>
+        <div class="bilan-row" style="margin-top:6px;padding-top:6px;border-top:0.5px solid var(--border);"><span>Solde net</span><span class="pos">+1 725 000 FCFA</span></div>
+      </div>
+    </div>
+    <div class="card">
+      <div class="ch"><div class="ct">Évolution annuelle — gains vs dépenses</div></div>
+      <div style="position:relative;height:200px;"><canvas id="chartAnnee" role="img" aria-label="Évolution annuelle">Évolution annuelle.</canvas></div>
+      <div style="display:flex;gap:14px;margin-top:8px;font-size:11px;color:var(--text-secondary);">
+        <span style="display:flex;align-items:center;gap:4px;"><span style="width:10px;height:3px;background:#2a78d6;display:inline-block;border-radius:2px;"></span>Gains</span>
+        <span style="display:flex;align-items:center;gap:4px;"><span style="width:10px;height:3px;background:#e34948;display:inline-block;border-radius:2px;"></span>Dépenses</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- PAGE : ALERTES -->
+  <div class="page" id="page-alertes">
+    <div class="card" style="margin-bottom:1rem;">
+      <div class="ch"><div class="ct">Alertes actives</div></div>
+      <div style="display:flex;flex-direction:column;gap:8px;">
+        <div class="alert"><i class="ti ti-alert-triangle" aria-hidden="true"></i> Loisirs dépassé de 12 000 FCFA ce mois</div>
+        <div style="background:var(--bg-danger);border:0.5px solid var(--border-danger);border-radius:var(--radius);padding:7px 11px;font-size:12px;color:var(--text-danger);display:flex;align-items:center;gap:6px;"><i class="ti ti-bell" aria-hidden="true"></i> Ton solde a baissé de 15% cette semaine</div>
+        <div style="background:var(--bg-success);border:0.5px solid var(--border-success);border-radius:var(--radius);padding:7px 11px;font-size:12px;color:var(--text-success);display:flex;align-items:center;gap:6px;"><i class="ti ti-check" aria-hidden="true"></i> Objectif Téléphone à 80% — encore 35 000 FCFA</div>
+      </div>
+    </div>
+    <div class="card">
+      <div class="ch"><div class="ct">Configurer les seuils d'alerte</div></div>
+      <div style="display:flex;flex-direction:column;gap:10px;">
+        <div style="display:flex;align-items:center;justify-content:space-between;padding:8px 0;border-bottom:0.5px solid var(--border);">
+          <span style="font-size:13px;">Dépenses Loisirs max / mois</span>
+          <div style="display:flex;align-items:center;gap:8px;"><input type="number" value="30000" style="width:100px;padding:5px 8px;font-size:12px;border-radius:var(--radius);border:0.5px solid var(--border-strong);background:var(--surface-1);color:var(--text-primary);"><span style="font-size:11px;color:var(--text-muted);">FCFA</span></div>
+        </div>
+        <div style="display:flex;align-items:center;justify-content:space-between;padding:8px 0;border-bottom:0.5px solid var(--border);">
+          <span style="font-size:13px;">Dépenses Alimentation max / mois</span>
+          <div style="display:flex;align-items:center;gap:8px;"><input type="number" value="60000" style="width:100px;padding:5px 8px;font-size:12px;border-radius:var(--radius);border:0.5px solid var(--border-strong);background:var(--surface-1);color:var(--text-primary);"><span style="font-size:11px;color:var(--text-muted);">FCFA</span></div>
+        </div>
+        <div style="display:flex;align-items:center;justify-content:space-between;padding:8px 0;">
+          <span style="font-size:13px;">Solde minimum avant alerte</span>
+          <div style="display:flex;align-items:center;gap:8px;"><input type="number" value="100000" style="width:100px;padding:5px 8px;font-size:12px;border-radius:var(--radius);border:0.5px solid var(--border-strong);background:var(--surface-1);color:var(--text-primary);"><span style="font-size:11px;color:var(--text-muted);">FCFA</span></div>
+        </div>
+        <button class="btn btn-acc" style="align-self:flex-end;"><i class="ti ti-check" aria-hidden="true"></i> Enregistrer les seuils</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- PAGE : PREVISIONS -->
+  <div class="page" id="page-previsions">
+    <div class="kpi-row">
+      <div class="kpi"><div class="kpi-lbl"><i class="ti ti-trending-up" aria-hidden="true"></i> Gains prévus Juil.</div><div class="forecast-val">528 000</div><div class="kpi-unit">FCFA</div><div class="kpi-delta pos">Basé sur 6 mois</div></div>
+      <div class="kpi"><div class="kpi-lbl"><i class="ti ti-trending-down" aria-hidden="true"></i> Dépenses prévues</div><div class="forecast-val">168 000</div><div class="kpi-unit">FCFA</div><div class="kpi-delta pos">↓ vs ce mois</div></div>
+      <div class="kpi"><div class="kpi-lbl"><i class="ti ti-wallet" aria-hidden="true"></i> Solde prévu fin Juil.</div><div class="forecast-val">707 500</div><div class="kpi-unit">FCFA</div><div class="kpi-delta pos">si objectifs tenus</div></div>
+      <div class="kpi"><div class="kpi-lbl"><i class="ti ti-piggy-bank" aria-hidden="true"></i> Épargne possible</div><div class="forecast-val">55 000</div><div class="kpi-unit">FCFA</div><div class="kpi-delta pos">+5 000 vs ce mois</div></div>
+    </div>
+    <div class="card">
+      <div class="ch"><div class="ct">Projection sur 6 mois</div><div class="cs">Juil. — Déc. 2025</div></div>
+      <div style="position:relative;height:200px;"><canvas id="chartPrev" role="img" aria-label="Projection 6 mois">Projection financière 6 mois.</canvas></div>
+      <div style="display:flex;gap:14px;margin-top:8px;font-size:11px;color:var(--text-secondary);">
+        <span style="display:flex;align-items:center;gap:4px;"><span style="width:10px;height:3px;background:#2a78d6;display:inline-block;border-radius:2px;"></span>Gains projetés</span>
+        <span style="display:flex;align-items:center;gap:4px;"><span style="width:10px;height:3px;background:#e34948;display:inline-block;border-radius:2px;"></span>Dépenses projetées</span>
+        <span style="display:flex;align-items:center;gap:4px;"><span style="width:10px;height:3px;background:#1baf7a;border-top:2px dashed #1baf7a;display:inline-block;"></span>Solde accumulé</span>
+      </div>
+    </div>
+    <div class="card" style="margin-top:1rem;">
+      <div class="ch"><div class="ct">Conseils basés sur tes habitudes</div></div>
+      <div style="display:flex;flex-direction:column;gap:8px;">
+        <div style="padding:10px;background:var(--surface-1);border-radius:var(--radius);font-size:13px;"><span style="color:var(--text-accent);font-weight:500;">💡</span> Tu dépenses en moyenne 12% de plus en fin de mois. Anticipe un budget loisirs réduit la dernière semaine.</div>
+        <div style="padding:10px;background:var(--surface-1);border-radius:var(--radius);font-size:13px;"><span style="color:var(--text-success);font-weight:500;">✓</span> Tes gains sont stables depuis 4 mois. À ce rythme, ton fonds urgence sera atteint dans 2 mois.</div>
+        <div style="padding:10px;background:var(--surface-1);border-radius:var(--radius);font-size:13px;"><span style="color:var(--text-warning);font-weight:500;">⚠</span> Loisirs dépasse ton budget 3 mois sur 6. Envisage d'augmenter ton seuil ou de réduire les sorties.</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- PAGE : EXPORT -->
+  <div class="page" id="page-export">
+    <div class="card">
+      <div class="ch"><div class="ct">Exporter mes données</div></div>
+      <div style="display:flex;flex-direction:column;gap:12px;">
+        <div style="display:flex;align-items:center;justify-content:space-between;padding:12px;background:var(--surface-1);border-radius:var(--radius);">
+          <div><div style="font-size:13px;font-weight:500;">Export CSV</div><div style="font-size:11px;color:var(--text-muted);margin-top:2px;">Toutes les transactions, format tableur</div></div>
+          <button class="btn btn-acc" onclick="exportCSV()"><i class="ti ti-download" aria-hidden="true"></i> Télécharger CSV</button>
+        </div>
+        <div style="display:flex;align-items:center;justify-content:space-between;padding:12px;background:var(--surface-1);border-radius:var(--radius);">
+          <div><div style="font-size:13px;font-weight:500;">Bilan mensuel PDF</div><div style="font-size:11px;color:var(--text-muted);margin-top:2px;">Résumé complet du mois en cours</div></div>
+          <button class="btn" onclick="alert('Export PDF : fonctionnalité disponible avec connexion serveur')"><i class="ti ti-file-text" aria-hidden="true"></i> Générer PDF</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- PAGE : PARAMETRES -->
+  <div class="page" id="page-parametres">
+    <div class="card">
+      <div class="ch"><div class="ct">Paramètres du compte</div></div>
+      <div style="display:flex;flex-direction:column;gap:12px;">
+        <div class="field"><label>Nom</label><input type="text" value="Utilisateur MonBudget"></div>
+        <div class="field"><label>Devise</label><select><option selected>FCFA (XOF)</option><option>Euro (€)</option><option>Dollar ($)</option></select></div>
+        <div class="field"><label>Budget mensuel total (FCFA)</label><input type="number" value="200000"></div>
+        <div class="field"><label>Objectif épargne mensuel (FCFA)</label><input type="number" value="60000"></div>
+        <button class="btn btn-acc" style="align-self:flex-start;"><i class="ti ti-check" aria-hidden="true"></i> Enregistrer</button>
+      </div>
+    </div>
+  </div>
+</div>
+</div>
+
+<!-- MODAL AJOUT TRANSACTION -->
+<div class="overlay" id="modal-overlay" onclick="closeModalOutside(event)">
+  <div class="modal">
+    <h3>Nouvelle transaction</h3>
+    <div class="type-toggle">
+      <div class="type-btn active-dep" id="type-dep" onclick="setType('depense')"><i class="ti ti-trending-down" aria-hidden="true"></i> Dépense</div>
+      <div class="type-btn" id="type-gain" onclick="setType('gain')"><i class="ti ti-trending-up" aria-hidden="true"></i> Gain</div>
+    </div>
+    <div class="field"><label>Description</label><input type="text" id="m-desc" placeholder="Ex: Marché, Salaire..."></div>
+    <div class="field"><label>Montant (FCFA)</label><input type="number" id="m-amount" placeholder="0"></div>
+    <div class="field"><label>Catégorie</label>
+      <select id="m-cat">
+        <option>Alimentation</option><option>Loyer</option><option>Transport</option>
+        <option>Loisirs</option><option>Emploi</option><option>Freelance</option>
+        <option>Santé</option><option>Communication</option><option>Épargne</option><option>Autre</option>
+      </select>
+    </div>
+    <div class="field"><label>Date</label><input type="date" id="m-date"></div>
+    <div class="modal-footer">
+      <button class="btn" onclick="closeModal()">Annuler</button>
+      <button class="btn btn-acc" onclick="saveTransaction()"><i class="ti ti-check" aria-hidden="true"></i> Enregistrer</button>
+    </div>
+  </div>
+</div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.js"></script>
+<script>
+const CATS = {
+  'Alimentation':'#2a78d6','Loyer':'#4a3aa7','Transport':'#eda100',
+  'Loisirs':'#e34948','Emploi':'#1baf7a','Freelance':'#008300',
+  'Santé':'#eb6834','Communication':'#73726c','Épargne':'#2a78d6','Autre':'#888780'
+};
+
+let transactions = [
+  {id:1,date:'2025-06-30',desc:'Salaire juin',cat:'Emploi',type:'gain',amount:450000},
+  {id:2,date:'2025-06-28',desc:'Marché Central',cat:'Alimentation',type:'depense',amount:24500},
+  {id:3,date:'2025-06-27',desc:'Recharge mobile',cat:'Communication',type:'depense',amount:5000},
+  {id:4,date:'2025-06-25',desc:'Mission freelance',cat:'Freelance',type:'gain',amount:70000},
+  {id:5,date:'2025-06-24',desc:'Carburant',cat:'Transport',type:'depense',amount:18000},
+  {id:6,date:'2025-06-22',desc:'Pharmacie',cat:'Santé',type:'depense',amount:12000},
+  {id:7,date:'2025-06-20',desc:'Restaurant',cat:'Loisirs',type:'depense',amount:22000},
+  {id:8,date:'2025-06-15',desc:'Loyer juin',cat:'Loyer',type:'depense',amount:48000},
+  {id:9,date:'2025-06-10',desc:'Épicerie',cat:'Alimentation',type:'depense',amount:31000},
+  {id:10,date:'2025-06-05',desc:'Taxi',cat:'Transport',type:'depense',amount:8000},
+];
+
+let objectifs = [
+  {name:'Fonds urgence',target:500000,current:320000},
+  {name:'Voyage familial',target:300000,current:85000},
+  {name:'Nouveau téléphone',target:175000,current:140000},
+];
+
+let txType = 'depense';
+
+function fmt(n){return n.toLocaleString('fr-FR');}
+
+function nav(page, el){
+  document.querySelectorAll('.ni').forEach(n=>n.classList.remove('active'));
+  if(el) el.classList.add('active');
+  document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));
+  document.getElementById('page-'+page).classList.add('active');
+  const titles={dashboard:'Tableau de bord — Juin 2025',transactions:'Transactions',categories:'Catégories',objectifs:'Objectifs d\'épargne',bilans:'Bilans',alertes:'Alertes',previsions:'Prévisions',export:'Export',parametres:'Paramètres'};
+  document.getElementById('topbar-title').textContent=titles[page]||page;
+  if(page==='transactions') renderTxTable();
+  if(page==='categories') renderCatPage();
+  if(page==='objectifs') renderObjectifs();
+  if(page==='bilans') setTimeout(drawBilanChart,100);
+  if(page==='previsions') setTimeout(drawPrevChart,100);
+}
+
+function setPeriod(period,el){
+  document.querySelectorAll('.ptab').forEach(t=>t.classList.remove('active'));
+  el.classList.add('active');
+}
+
+function openModal(){
+  document.getElementById('m-date').value=new Date().toISOString().split('T')[0];
+  document.getElementById('modal-overlay').classList.add('open');
+}
+function closeModal(){document.getElementById('modal-overlay').classList.remove('open');}
+function closeModalOutside(e){if(e.target===document.getElementById('modal-overlay'))closeModal();}
+
+function setType(t){
+  txType=t;
+  document.getElementById('type-dep').className='type-btn'+(t==='depense'?' active-dep':'');
+  document.getElementById('type-gain').className='type-btn'+(t==='gain'?' active-gain':'');
+}
+
+function saveTransaction(){
+  const desc=document.getElementById('m-desc').value.trim();
+  const amount=parseInt(document.getElementById('m-amount').value)||0;
+  const cat=document.getElementById('m-cat').value;
+  const date=document.getElementById('m-date').value;
+  if(!desc||!amount){alert('Remplis la description et le montant.');return;}
+  const id=Date.now();
+  transactions.unshift({id,date,desc,cat,type:txType,amount});
+  closeModal();
+  document.getElementById('m-desc').value='';
+  document.getElementById('m-amount').value='';
+  updateKPIs();
+  renderDashTx();
+  renderTxTable();
+}
+
+function deleteTransaction(id){
+  transactions=transactions.filter(t=>t.id!==id);
+  updateKPIs();
+  renderDashTx();
+  renderTxTable();
+}
+
+function updateKPIs(){
+  const gains=transactions.filter(t=>t.type==='gain').reduce((s,t)=>s+t.amount,0);
+  const dep=transactions.filter(t=>t.type==='depense').reduce((s,t)=>s+t.amount,0);
+  const solde=gains-dep;
+  document.getElementById('kpi-solde').textContent=fmt(solde);
+  document.getElementById('kpi-gains').textContent=fmt(gains);
+  document.getElementById('kpi-depenses').textContent=fmt(dep);
+}
+
+function renderDashTx(){
+  const el=document.getElementById('dash-tx');
+  const top=transactions.slice(0,5);
+  el.innerHTML=top.map(t=>`
+    <div class="tx-item">
+      <div class="tx-ico" style="background:${t.type==='gain'?'var(--bg-success)':'var(--bg-warning)'};">
+        <i class="ti ${t.type==='gain'?'ti-coin':'ti-shopping-cart'}" aria-hidden="true" style="font-size:13px;color:${t.type==='gain'?'var(--text-success)':'var(--text-warning)'};"></i>
+      </div>
+      <div class="tx-info"><div class="tx-name">${t.desc}</div><div class="tx-cat">${t.cat} · ${t.date}</div></div>
+      <div class="tx-amt ${t.type==='gain'?'pos':'neg'}">${t.type==='gain'?'+':'-'}${fmt(t.amount)}</div>
+    </div>`).join('');
+}
+
+function renderTxTable(){
+  const search=document.getElementById('search-tx').value.toLowerCase();
+  const ftype=document.getElementById('filter-type').value;
+  const fcat=document.getElementById('filter-cat').value;
+  let filtered=transactions.filter(t=>{
+    return (!search||t.desc.toLowerCase().includes(search)||t.cat.toLowerCase().includes(search))
+      &&(!ftype||t.type===ftype)&&(!fcat||t.cat===fcat);
+  });
+  const body=document.getElementById('tx-table-body');
+  body.innerHTML=filtered.map(t=>`
+    <tr>
+      <td>${t.date}</td>
+      <td>${t.desc}</td>
+      <td><span class="tag" style="background:${CATS[t.cat]||'#888'}22;color:${CATS[t.cat]||'#888'};">${t.cat}</span></td>
+      <td><span class="tag" style="background:${t.type==='gain'?'var(--bg-success)':'var(--bg-danger)'};color:${t.type==='gain'?'var(--text-success)':'var(--text-danger)'};">${t.type==='gain'?'Gain':'Dépense'}</span></td>
+      <td style="font-weight:500;color:${t.type==='gain'?'var(--text-success)':'var(--text-danger)'};">${t.type==='gain'?'+':'-'}${fmt(t.amount)} FCFA</td>
+      <td><button class="btn btn-danger" style="padding:3px 8px;font-size:11px;" onclick="deleteTransaction(${t.id})"><i class="ti ti-trash" aria-hidden="true"></i></button></td>
+    </tr>`).join('');
+  const totalGain=filtered.filter(t=>t.type==='gain').reduce((s,t)=>s+t.amount,0);
+  const totalDep=filtered.filter(t=>t.type==='depense').reduce((s,t)=>s+t.amount,0);
+  document.getElementById('tx-total').innerHTML=`${filtered.length} transaction(s) — Gains : <span class="pos">+${fmt(totalGain)} FCFA</span> — Dépenses : <span class="neg">-${fmt(totalDep)} FCFA</span>`;
+}
+
+let catChart2,gainChart2;
+function renderCatPage(){
+  const dep=transactions.filter(t=>t.type==='depense');
+  const gain=transactions.filter(t=>t.type==='gain');
+  const depByCat={},gainByCat={};
+  dep.forEach(t=>depByCat[t.cat]=(depByCat[t.cat]||0)+t.amount);
+  gain.forEach(t=>gainByCat[t.cat]=(gainByCat[t.cat]||0)+t.amount);
+
+  const depLabels=Object.keys(depByCat),depVals=Object.values(depByCat);
+  const gainLabels=Object.keys(gainByCat),gainVals=Object.values(gainByCat);
+
+  if(catChart2)catChart2.destroy();
+  if(gainChart2)gainChart2.destroy();
+
+  setTimeout(()=>{
+    catChart2=new Chart(document.getElementById('chartCat2'),{
+      type:'doughnut',
+      data:{labels:depLabels,datasets:[{data:depVals,backgroundColor:depLabels.map(l=>CATS[l]||'#888'),borderWidth:2,borderColor:'#ffffff'}]},
+      options:{responsive:true,maintainAspectRatio:false,cutout:'60%',plugins:{legend:{position:'bottom',labels:{font:{size:11},boxWidth:10}}}}
+    });
+    gainChart2=new Chart(document.getElementById('chartGain2'),{
+      type:'doughnut',
+      data:{labels:gainLabels,datasets:[{data:gainVals,backgroundColor:gainLabels.map(l=>CATS[l]||'#888'),borderWidth:2,borderColor:'#ffffff'}]},
+      options:{responsive:true,maintainAspectRatio:false,cutout:'60%',plugins:{legend:{position:'bottom',labels:{font:{size:11},boxWidth:10}}}}
+    });
+
+    const catDetail=document.getElementById('cat-detail');
+    const allCats=[...new Set(transactions.map(t=>t.cat))];
+    catDetail.innerHTML=allCats.map(cat=>{
+      const d=transactions.filter(t=>t.cat===cat&&t.type==='depense').reduce((s,t)=>s+t.amount,0);
+      const g=transactions.filter(t=>t.cat===cat&&t.type==='gain').reduce((s,t)=>s+t.amount,0);
+      return `<div style="display:flex;justify-content:space-between;align-items:center;padding:8px 0;border-bottom:0.5px solid var(--border);">
+        <div style="display:flex;align-items:center;gap:8px;"><span style="width:10px;height:10px;border-radius:2px;background:${CATS[cat]||'#888'};display:inline-block;"></span><span style="font-size:13px;">${cat}</span></div>
+        <div style="display:flex;gap:16px;font-size:13px;"><span class="pos">${g?'+'+fmt(g)+' FCFA':''}</span><span class="neg">${d?'-'+fmt(d)+' FCFA':''}</span></div>
+      </div>`;
+    }).join('');
+  },50);
+}
+
+function renderObjectifs(){
+  const grid=document.getElementById('objectifs-grid');
+  const colors=['#2a78d6','#1baf7a','#eda100','#e34948','#4a3aa7'];
+  grid.innerHTML=objectifs.map((o,i)=>{
+    const pct=Math.min(100,Math.round((o.current/o.target)*100));
+    const col=colors[i%colors.length];
+    return `<div class="card">
+      <div class="ch"><div class="ct">${o.name}</div><button class="btn btn-danger" style="padding:2px 8px;font-size:11px;" onclick="deleteObj(${i})"><i class="ti ti-trash" aria-hidden="true"></i></button></div>
+      <div style="font-size:22px;font-weight:500;letter-spacing:-0.5px;color:${col};">${pct}%</div>
+      <div style="font-size:11px;color:var(--text-muted);margin-top:2px;margin-bottom:10px;">${fmt(o.current)} / ${fmt(o.target)} FCFA</div>
+      <div class="bar-bg"><div class="bar-fill" style="width:${pct}%;background:${col};"></div></div>
+      <div style="font-size:11px;color:var(--text-muted);margin-top:6px;">Reste : ${fmt(o.target-o.current)} FCFA</div>
+    </div>`;
+  }).join('');
+}
+
+function deleteObj(i){
+  objectifs.splice(i,1);
+  renderObjectifs();
+}
+
+function addObjectif(){
+  const name=document.getElementById('obj-name').value.trim();
+  const target=parseInt(document.getElementById('obj-target').value)||0;
+  const current=parseInt(document.getElementById('obj-current').value)||0;
+  if(!name||!target){alert('Remplis le nom et le montant cible.');return;}
+  objectifs.push({name,target,current});
+  document.getElementById('obj-name').value='';
+  document.getElementById('obj-target').value='';
+  document.getElementById('obj-current').value='';
+  renderObjectifs();
+}
+
+let bilanChart;
+function drawBilanChart(){
+  if(bilanChart)bilanChart.destroy();
+  const ctx=document.getElementById('chartAnnee');
+  if(!ctx)return;
+  bilanChart=new Chart(ctx,{
+    type:'bar',
+    data:{
+      labels:['Jan','Fév','Mar','Avr','Mai','Jun','Juil','Août','Sep','Oct','Nov','Déc'],
+      datasets:[
+        {label:'Gains',data:[480000,490000,510000,495000,505000,520000,0,0,0,0,0,0],backgroundColor:'#2a78d6',borderRadius:4},
+        {label:'Dépenses',data:[160000,175000,168000,180000,167000,172500,0,0,0,0,0,0],backgroundColor:'#e34948',borderRadius:4}
+      ]
+    },
+    options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{display:false}},
+      scales:{x:{grid:{display:false},ticks:{font:{size:11},color:'#898781'}},y:{grid:{color:'#e1e0d9',lineWidth:0.5},ticks:{font:{size:10},color:'#898781',callback:v=>v?(v/1000)+'k':''},border:{display:false}}}}
+  });
+}
+
+let prevChart;
+function drawPrevChart(){
+  if(prevChart)prevChart.destroy();
+  const ctx=document.getElementById('chartPrev');
+  if(!ctx)return;
+  prevChart=new Chart(ctx,{
+    type:'line',
+    data:{
+      labels:['Juil.','Août','Sep.','Oct.','Nov.','Déc.'],
+      datasets:[
+        {label:'Gains projetés',data:[528000,530000,535000,532000,540000,545000],borderColor:'#2a78d6',backgroundColor:'rgba(42,120,214,0.07)',borderWidth:2,fill:true,tension:0.4,pointRadius:3,pointBackgroundColor:'#2a78d6'},
+        {label:'Dépenses projetées',data:[168000,170000,165000,172000,169000,175000],borderColor:'#e34948',backgroundColor:'rgba(227,73,72,0.05)',borderWidth:2,fill:true,tension:0.4,pointRadius:3,pointBackgroundColor:'#e34948'},
+        {label:'Solde accumulé',data:[707500,1067500,1437500,1797500,2168500,2538500],borderColor:'#1baf7a',borderWidth:2,borderDash:[5,4],tension:0.4,pointRadius:3,pointBackgroundColor:'#1baf7a',fill:false}
+      ]
+    },
+    options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{display:false}},
+      scales:{x:{grid:{display:false},ticks:{font:{size:11},color:'#898781'}},y:{grid:{color:'#e1e0d9',lineWidth:0.5},ticks:{font:{size:10},color:'#898781',callback:v=>(v/1000)+'k'},border:{display:false}}}}
+  });
+}
+
+function exportCSV(){
+  const rows=[['Date','Description','Catégorie','Type','Montant FCFA'],...transactions.map(t=>[t.date,t.desc,t.cat,t.type,t.amount])];
+  const csv=rows.map(r=>r.join(',')).join('\n');
+  const blob=new Blob([csv],{type:'text/csv'});
+  const url=URL.createObjectURL(blob);
+  const a=document.createElement('a');
+  a.href=url;a.download='monbudget_transactions.csv';a.click();
+  URL.revokeObjectURL(url);
+}
+
+// Initialisation des graphiques du dashboard
+let evolChart, catDashChart;
+function initDashCharts(){
+  const mois=['Jan','Fév','Mar','Avr','Mai','Jun'];
+  evolChart=new Chart(document.getElementById('chartEvol'),{
+    type:'line',
+    data:{labels:mois,datasets:[
+      {label:'Gains',data:[480000,490000,510000,495000,505000,520000],borderColor:'#2a78d6',backgroundColor:'rgba(42,120,214,0.08)',borderWidth:2,pointRadius:3,pointBackgroundColor:'#2a78d6',fill:true,tension:0.4},
+      {label:'Dépenses',data:[160000,175000,168000,180000,167000,172500],borderColor:'#e34948',backgroundColor:'rgba(227,73,72,0.06)',borderWidth:2,pointRadius:3,pointBackgroundColor:'#e34948',fill:true,tension:0.4}
+    ]},
+    options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{display:false}},scales:{x:{grid:{display:false},ticks:{font:{size:10},color:'#898781'}},y:{grid:{color:'#e1e0d9',lineWidth:0.5},ticks:{font:{size:10},color:'#898781',callback:v=>(v/1000)+'k'},border:{display:false}}}}
+  });
+  catDashChart=new Chart(document.getElementById('chartCat'),{
+    type:'doughnut',
+    data:{labels:['Alimentation','Loyer','Transport','Loisirs','Autre'],datasets:[{data:[55000,48000,26000,24000,19500],backgroundColor:['#2a78d6','#4a3aa7','#eda100','#e34948','#73726c'],borderWidth:2,borderColor:'#ffffff',hoverOffset:4}]},
+    options:{responsive:true,maintainAspectRatio:false,cutout:'65%',plugins:{legend:{display:false}}}
+  });
+}
+
+document.addEventListener('DOMContentLoaded',()=>{
+  renderDashTx();
+  setTimeout(initDashCharts,100);
+});
+</script>
+</body>
+</html>
